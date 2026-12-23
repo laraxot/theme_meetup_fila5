@@ -190,3 +190,9 @@ Vedi [Best Practices Tailwind](../../Modules/Notify/docs/tailwind-best-practices
 - **NO Controllers**: Mai creare controllers per pagine front office
 - **NO Routes in web.php/api.php**: Per funzionalità front office, usa sempre Folio
 - **Approccio DRY + KISS + SOLID + Robust + Laraxot**
+
+## Confini
+Modulo/tema Laraxot: documenti e firme in Media, notifiche (email/WhatsApp) in Notify, preventivi e fatturazione in Billing, stock in Warehouse, personale in Employee, clienti in Customer. Nessun duplicato di dominio.
+
+## Documentazione
+Manuali per tipo di utente in [`docs/manuals/`](docs/manuals/).

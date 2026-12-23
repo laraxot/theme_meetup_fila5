@@ -1,6 +1,6 @@
 {
-    "name": "laraxot/theme-meetup",
-    "description": "Tema Meetup per laravelpizza",
+    "name": "laraxot/theme_meetup_fila5",
+    "description": "Tema Meetup per Laravel Pizza: frontend pubblico Folio e Volt con Tailwind CSS 4 e Vite, responsive e componenti riusabili.",
     "type": "library",
     "license": "MIT",
     "autoload": {
@@ -36,5 +36,19 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "homepage": "https://github.com/laraxot/theme_meetup_fila5",
+    "keywords": [
+        "theme",
+        "meetup",
+        "laravel-pizza",
+        "folio",
+        "volt",
+        "tailwindcss",
+        "vite",
+        "blade",
+        "laravel",
+        "filament",
+        "laraxot"
+    ]
 }
