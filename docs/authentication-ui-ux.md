@@ -43,6 +43,9 @@ Le Blade di auth non eseguono codice con effetti nel blocco PHP iniziale: la lin
 - `password/reset` e `password/[token]` rispondono allo stesso modo se l'email esiste o no (nessuna enumerazione di utenti); dopo il reset l'utente entra e va in `xra.post_login_path` (`/events/my` in `config/local/laravelpizza/xra.php`).
 - Il link dell'email di reset (`BuildPasswordResetUrlAction`) usa la lingua della richiesta e aggiunge `?email=`.
 - Il broker usa la connessione `user` (tabella `password_resets` del modulo User).
+- Politica unica: `password/[token]` (nuova password) e "Cambia password" del profilo usano `Password::defaults()`, la stessa regola della registrazione (definita una volta in `UserServiceProvider::registerPasswordRules()` da `PasswordData`: per laravelpizza `config/local/laravelpizza/password.php`, 12 caratteri, maiuscole/minuscole, numeri, simboli, `uncompromised`). Prima chiedevano solo 8 caratteri e la politica si aggirava. Il sottotitolo della pagina mostra `:min` da `PasswordData`.
+- Dopo il reset l'evento `PasswordReset` revoca token Passport (anche quelli degli assistenti MCP), refresh token e "ricordami" (listener del modulo User sull'evento `PasswordReset`, che chiama `RevokeUserAccessAction`); `AuthenticateSession` nel gruppo `web` chiude le altre sessioni aperte (hash cambiato). Dettagli: `Modules/User/docs/auth-security.md`.
+- Limiti sulle azioni Livewire: il `throttle:6,1` di Folio vale solo per il GET della pagina, non per `/livewire/update`. "Inviami il link" (`password/reset`) e "Rimanda il link" (`verify`) chiamano `ConsumeAuthSubmissionSlotAction` (scope `ForgotPassword` e `VerifyEmail`: 10 invii per IP e 3 per email ogni 10 minuti, `RateLimiter::increment`) prima di validare o inviare; il messaggio è `user::throttle.auth_form.retry.message`. Test: `Modules/Meetup/tests/Feature/Security/AccountSecurityTest.php`.
 - I testi stanno in `Themes/Meetup/lang/{it,en,de,es,fr,ru}/auth.php` sotto `login.*`, `logout.*`, `password.request.*`, `password.reset.*`, `password.confirm.*`, `verify.*`. Un sync con il tema generico li aveva sostituiti con pagine senza `h1` e senza queste chiavi: la regola e' che i valori del progetto vincono, le chiavi generiche si mantengono (guardia `FrontOfficePrivacyAndSeoTest`, caso "forgot password").
 - Regole password (lunghezza, maiuscole/minuscole, lettere, numeri, simboli, non compromessa, test HaveIBeenPwned) sono centralizzate in `Modules\User\Datas\PasswordData` (default: `min 8`, `mixedCase`, `letters`, `numbers`, `symbols`, `uncompromised`; configurabili per tenant) e riusate dai widget con `PasswordData::make()->getPasswordFormComponents('password')`. Testi di aiuto e validazione vengono dai file di lingua del modulo User (`password.php`, `validation.php`), non dal tema. Cosi' ogni flusso di registrazione/cambio password ha le stesse regole.
 
@@ -52,7 +55,7 @@ Le Blade di auth non eseguono codice con effetti nel blocco PHP iniziale: la lin
 - Etichette sopra i campi, errori sotto il campo, messaggi specifici e tradotti; toggle di visibilita' della password; ordine di tabulazione logico. Animazioni solo decorative e disattivabili con `prefers-reduced-motion` (niente lampeggi). Dettaglio: [accessibility](accessibility.md).
 - Terminologia: "Registrati / Crea il tuo account" e "Accedi", mai "Sign Up" in un'interfaccia italiana; tutti i testi in chiavi di traduzione `pub_theme::auth.*` (mai stringhe fisse: [localization-standard](localization-standard.md)); link e action localizzati con `LaravelLocalization::localizeUrl('/auth/...')`.
 - SEO: ogni pagina auth ha `title` e description propri (prop `:title`/`:description` di `<x-layouts.app>`, brand incluso, titolo <= 60 caratteri, descrizione <= 160); vedi [seo-structured-data](seo-structured-data.md).
-- Privacy: nessuna richiesta a terzi (niente Gravatar: `xra.gravatar = false`, iniziali in locale; niente CDN o Google Fonts), consensi GDPR nella registrazione: [gdpr-compliance](gdpr-compliance.md).
+- Privacy: nessuna richiesta a terzi (niente Gravatar: `xra.gravatar = false`, iniziali in locale; niente CDN o Google Fonts), consensi GDPR nella registrazione: gdpr-compliance.
 - Gestione errori JS globale: `resources/js/app.js` registra `error` e `unhandledrejection` e mostra una notifica; i messaggi sono oggi stringhe italiane fisse (debito rispetto alla regola "niente testi fissi", vedi [roadmap](roadmap.md)).
 
 ## Errori tipici
@@ -75,6 +78,6 @@ Le Blade di auth non eseguono codice con effetti nel blocco PHP iniziale: la lin
 
 ## Vedi anche
 
-- [register-page](register-page.md), [gdpr-compliance](gdpr-compliance.md)
+- [register-page](register-page.md), gdpr-compliance
 - [localization-standard](localization-standard.md), [language-switcher](language-switcher.md)
 - [adr/auth-forms-are-module-widgets](adr/auth-forms-are-module-widgets.md)
